@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lilo & Stitch Beach Money Game</title>
+  <link rel="icon" href="Lilo_Stitch.jpeg" />
+  <style>
+    :root{
+      --glass: rgba(255,255,255,.18);
+      --glass2: rgba(255,255,255,.09);
+      --line: rgba(255,255,255,.38);
+      --ink:#123b69;
+      --deep:#0c2747;
+      --gold:#facc15;
+      --green:#22c55e;
+      --red:#ef4444;
+      --blue:#38bdf8;
+      --pink:#f472b6;
+      --purple:#a855f7;
+      --shadow:0 18px 42px rgba(5,19,44,.28);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;background:#081f39;color:#fff;overflow:hidden}
+    body::before{
+      content:"";position:fixed;inset:0;
+      background:
+        linear-gradient(180deg,rgba(7,30,67,.08),rgba(7,21,44,.56)),
+        var(--main-image) center/cover no-repeat;
+      transform:scale(1.05);
+      filter:saturate(1.16) contrast(1.04);
+    }
+    button{font:inherit}
+    .app{position:relative;z-index:1;min-height:100vh;padding:10px;display:grid;grid-template-rows:auto 1fr;gap:10px}
+    .glass{background:linear-gradient(180deg,var(--glass),var(--glass2));backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+    .topbar{display:grid;grid-template-columns:1.35fr repeat(5,.55fr);gap:10px}
+    .brand{display:flex;align-items:center;gap:14px;padding:10px 14px;min-height:78px}
+    .brand img{width:92px;height:60px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.52);box-shadow:0 10px 18px rgba(0,0,0,.22)}
+    .brand h1{margin:0;font-size:1.35rem;font-weight:1000;letter-spacing:.2px}
+    .brand p{margin:3px 0 0;color:#eaf8ff;font-size:.86rem;font-weight:800}
+    .stat{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:78px;padding:8px;text-align:center}
+    .stat label{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:#dbeafe;font-weight:1000}
+    .stat strong{font-size:1.38rem;margin-top:4px}
+    .sound-btn,.full-btn,.btn,.mode-btn,.money,.face-btn{border:0;cursor:pointer;font-family:inherit;font-weight:1000;transition:transform .12s ease, filter .12s ease}
+    button:hover{filter:brightness(1.04)}
+    button:active{transform:translateY(3px)}
+    .sound-btn,.full-btn{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.18);color:#fff;box-shadow:0 10px 18px rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.34)}
+
+    .layout{min-height:0;display:grid;grid-template-columns:1.05fr 1fr .82fr;gap:10px}
+    .scene,.register,.side{min-height:0;padding:12px;display:flex;flex-direction:column;gap:10px}
+    .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .head h2,.register h2,.side h3{margin:0;font-weight:1000;line-height:1.08}
+    .head p,.register p{margin:3px 0 0;color:#eaf8ff;font-size:.85rem;font-weight:800}
+
+    .hero{position:relative;flex:1;min-height:225px;overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,.34);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05))}
+    .hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.14)}
+    .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,23,50,.04),rgba(7,23,50,.38))}
+    .characters{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px 14px 12px;perspective:1100px}
+    .char{position:relative;flex:1;max-width:250px;height:100%;display:flex;align-items:flex-end;justify-content:center}
+    .char img{max-width:100%;max-height:98%;object-fit:contain;filter:drop-shadow(0 16px 24px rgba(2,9,24,.35));transform-origin:bottom center;animation:float 2.8s ease-in-out infinite alternate}
+    .char.lilo img{animation-delay:.2s}
+    @keyframes float{from{transform:translateY(0) rotateY(-6deg) rotateZ(-1deg)}to{transform:translateY(-10px) rotateY(7deg) rotateZ(1deg)}}
+    .tag{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.34);box-shadow:0 10px 18px rgba(0,0,0,.16);font-size:.82rem;font-weight:1000;white-space:nowrap}
+
+    .customer{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:24px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.34)}
+    .avatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.12));border:2px solid rgba(255,255,255,.42);box-shadow:0 10px 18px rgba(0,0,0,.18)}
+    .bubble{padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.38);font-weight:1000;line-height:1.3;box-shadow:0 10px 18px rgba(0,0,0,.14);font-size:1rem}
+    .bubble small{display:block;margin-top:4px;font-size:.84rem;color:#ebf8ff;font-weight:800}
+    .pay-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:170px;gap:6px}
+    .pay-label{font-size:.82rem;font-weight:1000;color:#ebf8ff}
+
+    .money-look{position:relative;display:flex;align-items:center;justify-content:center;font-weight:1000;box-shadow:0 12px 20px rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.68);user-select:none}
+    .bill-look{width:160px;height:84px;border-radius:18px;color:#113b2d;background:linear-gradient(180deg,#dcfce7,#86efac);font-size:1.7rem}
+    .bill-look::before,.bill-look::after{content:"$";position:absolute;font-size:.95rem;opacity:.55}
+    .bill-look::before{left:10px;top:8px}.bill-look::after{right:10px;bottom:8px}
+
+    .mode-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .mode-btn{min-height:58px;border-radius:18px;background:linear-gradient(180deg,#fff,#dbeafe);color:var(--ink);box-shadow:0 10px 18px rgba(0,0,0,.14);border:2px solid transparent}
+    .mode-btn span{display:block;font-size:.72rem;margin-top:3px;opacity:.8}
+    .mode-btn.active{background:linear-gradient(180deg,#ffedd5,#fdba74);border-color:#fbbf24;color:#7c2d12}
+
+    .price-strip{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+    .big-card{padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);text-align:center;box-shadow:0 10px 18px rgba(0,0,0,.14)}
+    .big-card label{display:block;font-size:.82rem;color:#eaf8ff;font-weight:1000;margin-bottom:4px}
+    .big-card strong{display:block;font-size:2rem;font-weight:1000}
+    .math-card{padding:12px 10px;border-radius:24px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.36);font-size:clamp(1.5rem,3vw,2.2rem);font-weight:1000;box-shadow:0 12px 22px rgba(0,0,0,.16)}
+    .math-card small{display:block;font-size:.8rem;color:#eaf8ff;font-weight:800;margin-top:3px}
+
+    .money-section{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+    .money-box,.tray-box{padding:12px;border-radius:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.30);display:flex;flex-direction:column;gap:10px;min-height:0}
+    .money-box h4,.tray-box h4{margin:0;font-size:1rem;font-weight:1000}
+    .money-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start}
+    .money{min-height:70px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#113b2d;box-shadow:0 12px 18px rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.72)}
+    .money small{font-size:.7rem;opacity:.82}
+    .bill10{background:linear-gradient(180deg,#dbeafe,#93c5fd);color:#173b69}
+    .bill20{background:linear-gradient(180deg,#dcfce7,#86efac);color:#114327}
+    .bill50{background:linear-gradient(180deg,#fae8ff,#f0abfc);color:#6b21a8}
+    .bill100{background:linear-gradient(180deg,#fef3c7,#fde68a);color:#92400e}
+    .bill200{background:linear-gradient(180deg,#fee2e2,#fca5a5);color:#991b1b}
+    .bill500{background:linear-gradient(180deg,#e0e7ff,#a5b4fc);color:#3730a3}
+    .bill1000{background:linear-gradient(180deg,#cffafe,#67e8f9);color:#155e75}
+    .bill2000{background:linear-gradient(180deg,#fce7f3,#f9a8d4);color:#9d174d}
+    .bill5000{background:linear-gradient(180deg,#ede9fe,#c4b5fd);color:#6d28d9}
+    .coin1,.coin2,.coin5{border-radius:999px;aspect-ratio:1/1;background:radial-gradient(circle at 30% 25%,#fff9c4,#facc15 65%,#ca8a04);color:#713f12}
+    .tray{flex:1;min-height:160px;padding:10px;border-radius:20px;background:rgba(255,255,255,.10);border:2px dashed rgba(255,255,255,.42);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;transition:.16s ease}
+    .tray.drag-over{background:rgba(34,197,94,.18);border-color:rgba(134,239,172,.75);transform:scale(1.01)}
+    .tray-money{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);font-weight:1000;box-shadow:0 8px 14px rgba(0,0,0,.15)}
+    .remove{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;background:#ef4444;color:#fff;font-weight:1000;display:grid;place-items:center;line-height:1}
+    .sum{padding:12px;border-radius:18px;text-align:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.36);font-size:1.7rem;font-weight:1000}
+    .sum small{display:block;font-size:.78rem;color:#ebf8ff}
+
+    .actions{display:grid;grid-template-columns:1.15fr .9fr .9fr;gap:8px}
+    .btn{padding:13px 12px;border-radius:18px;box-shadow:0 12px 20px rgba(0,0,0,.18)}
+    .btn.primary{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#7c2d12}
+    .btn.secondary{background:linear-gradient(180deg,#fff,#dbeafe);color:#123b69}
+    .btn.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff}
+    .feedback{padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);font-weight:1000;min-height:58px;font-size:1rem;line-height:1.35}
+    .feedback.good{background:rgba(34,197,94,.18);border-color:rgba(134,239,172,.56)}
+    .feedback.bad{background:rgba(239,68,68,.18);border-color:rgba(252,165,165,.56)}
+    .feedback.info{background:rgba(255,255,255,.14)}
+
+    .side-section{padding:12px;display:flex;flex-direction:column;gap:10px}
+    .gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .photo{min-height:88px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:2rem;box-shadow:0 10px 18px rgba(0,0,0,.14)}
+    .photo small{font-size:.74rem;color:#ebf8ff;font-weight:1000}
+    .helper{padding:12px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.30);font-weight:900;line-height:1.38;color:#f3fbff;font-size:1rem}
+    .visual{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);min-height:58px}
+    .block{min-width:34px;height:34px;padding:0 6px;border-radius:10px;background:linear-gradient(180deg,#fff7c2,#facc15);display:grid;place-items:center;color:#7c2d12;box-shadow:0 7px 12px rgba(0,0,0,.14);font-weight:1000;font-size:.78rem}
+
+    .overlay,.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:60;background:rgba(4,14,34,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    .overlay.show,.modal.show{display:flex}
+    .dialog{width:min(860px,94vw);max-height:94vh;overflow:auto;padding:24px;border-radius:34px;background:linear-gradient(180deg,rgba(11,48,92,.96),rgba(7,25,54,.96));border:1px solid rgba(255,255,255,.26);box-shadow:0 24px 60px rgba(0,0,0,.42);text-align:center}
+    .dialog img{width:min(100%,560px);max-height:240px;object-fit:cover;border-radius:24px;border:2px solid rgba(255,255,255,.38);box-shadow:0 18px 32px rgba(0,0,0,.30)}
+    .dialog h2{margin:14px 0 8px;font-size:2rem;font-weight:1000}
+    .dialog p{margin:0;color:#eaf6ff;font-weight:800;line-height:1.5}
+    .dialog-actions{margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .setup-grid{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .setup{padding:14px 8px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);box-shadow:0 10px 18px rgba(0,0,0,.16);font-weight:1000;cursor:pointer}
+    .setup span{display:block;font-size:.75rem;margin-top:4px;opacity:.9}
+    .setup.active{background:linear-gradient(180deg,#ffedd5,#fdba74);color:#7c2d12}
+    .face-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    .face-btn{padding:18px 10px;border-radius:24px;background:linear-gradient(180deg,#fff,#dbeafe);color:#143664;font-size:2.8rem;box-shadow:0 16px 28px rgba(0,0,0,.18)}
+    .face-btn span{display:block;font-size:.82rem;margin-top:7px}
+    .summary{display:grid;gap:9px;margin:16px 0;text-align:left}
+    .sum-row{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);font-weight:1000}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:12px 16px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);box-shadow:0 16px 30px rgba(0,0,0,.24);font-weight:1000;opacity:0;pointer-events:none;transition:.18s ease;z-index:70}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+    .confetti{position:fixed;top:-20px;width:12px;height:12px;border-radius:4px;pointer-events:none;z-index:80;animation:fall 1.45s ease-out forwards}
+    @keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:0}}
+
+
+
+    .wrong-dialog{position:relative;overflow:hidden}
+    .wrong-dialog::before{
+      content:"";position:absolute;inset:-40%;
+      background:
+        radial-gradient(circle at 20% 20%,rgba(96,165,250,.24),transparent 17%),
+        radial-gradient(circle at 80% 24%,rgba(244,114,182,.23),transparent 17%),
+        radial-gradient(circle at 50% 86%,rgba(34,197,94,.18),transparent 18%);
+      animation:rewardGlow 2.4s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+    .wrong-badge{
+      position:relative;z-index:1;margin:0 auto 8px;width:110px;height:110px;border-radius:50%;
+      display:grid;place-items:center;font-size:4.2rem;
+      background:radial-gradient(circle at 30% 25%,#e0f2fe,#60a5fa 62%,#1d4ed8);
+      box-shadow:0 18px 34px rgba(0,0,0,.28),0 0 0 10px rgba(255,255,255,.12);
+      animation:rewardPop .75s cubic-bezier(.2,1.7,.3,1);
+    }
+    .wrong-card{
+      position:relative;z-index:1;margin:16px auto 0;padding:14px 16px;border-radius:24px;
+      width:min(520px,100%);display:flex;align-items:center;justify-content:center;gap:14px;
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);
+      box-shadow:0 14px 26px rgba(0,0,0,.18);text-align:left;
+    }
+    .wrong-lilo{
+      width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:3rem;
+      background:linear-gradient(180deg,#ffffff,#fce7f3);
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+      animation:stickerDance 1.1s ease-in-out infinite alternate;
+    }
+    .wrong-card strong{display:block;font-size:1.15rem}
+    .wrong-card small{display:block;margin-top:4px;color:#eaf6ff;font-weight:800}
+
+    .reward-dialog{position:relative;overflow:hidden}
+    .reward-dialog::before{
+      content:"";position:absolute;inset:-40%;
+      background:
+        radial-gradient(circle at 20% 20%,rgba(250,204,21,.22),transparent 16%),
+        radial-gradient(circle at 80% 22%,rgba(56,189,248,.22),transparent 17%),
+        radial-gradient(circle at 45% 85%,rgba(244,114,182,.22),transparent 18%);
+      animation:rewardGlow 2.4s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+    @keyframes rewardGlow{to{transform:rotate(8deg) scale(1.06)}}
+    .reward-badge{
+      position:relative;z-index:1;margin:0 auto 8px;width:110px;height:110px;border-radius:50%;
+      display:grid;place-items:center;font-size:4.2rem;
+      background:radial-gradient(circle at 30% 25%,#fff7c2,#facc15 62%,#f97316);
+      box-shadow:0 18px 34px rgba(0,0,0,.28),0 0 0 10px rgba(255,255,255,.12);
+      animation:rewardPop .75s cubic-bezier(.2,1.7,.3,1);
+    }
+    @keyframes rewardPop{from{transform:scale(.2) rotate(-18deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+    .reward-card{
+      position:relative;z-index:1;margin:16px auto 0;padding:14px 16px;border-radius:24px;
+      width:min(480px,100%);display:flex;align-items:center;justify-content:center;gap:14px;
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);
+      box-shadow:0 14px 26px rgba(0,0,0,.18);text-align:left;
+    }
+    .reward-sticker{
+      width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:3rem;
+      background:linear-gradient(180deg,#ffffff,#dbeafe);
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+      animation:stickerDance 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes stickerDance{to{transform:translateY(-6px) rotate(6deg)}}
+    .reward-card strong{display:block;font-size:1.15rem}
+    .reward-card small{display:block;margin-top:4px;color:#eaf6ff;font-weight:800}
+    .love-float{
+      position:fixed;z-index:75;left:50%;top:50%;transform:translate(-50%,-50%);
+      font-size:3rem;pointer-events:none;animation:loveFloat 1.1s ease-out forwards;
+      text-shadow:0 8px 18px rgba(0,0,0,.25);
+    }
+    @keyframes loveFloat{to{transform:translate(-50%,-120%) scale(1.4) rotate(10deg);opacity:0}}
+    .soft-shake{animation:softShake .38s ease-in-out}
+    @keyframes softShake{
+      0%,100%{transform:translateX(0)}
+      25%{transform:translateX(-5px)}
+      75%{transform:translateX(5px)}
+    }
+
+
+    .hero.single-photo .bg, .hero .bg{
+      object-position:center center;
+    }
+    .image-labels{
+      align-items:flex-end;
+      justify-content:space-between;
+      padding:0 12% 18px;
+      pointer-events:none;
+    }
+    .image-labels .char{
+      max-width:none;
+      height:auto;
+      flex:0 0 auto;
+      min-width:150px;
+    }
+    .image-labels .tag{
+      position:relative;
+      left:auto;
+      bottom:auto;
+      transform:none;
+      background:rgba(12,39,71,.72);
+      border:2px solid rgba(255,255,255,.48);
+      font-size:.9rem;
+      backdrop-filter:blur(8px);
+    }
+
+    @media (max-width:1250px){
+      html,body{overflow:auto}
+      .topbar{grid-template-columns:repeat(3,1fr)}
+      .brand{grid-column:1/-1}
+      .layout{grid-template-columns:1fr 1fr;grid-template-areas:'scene scene' 'register side'}
+      .scene{grid-area:scene}.register{grid-area:register}.side{grid-area:side}
+      .hero{min-height:320px}
+    }
+    @media (max-width:780px){
+      .app{padding:8px}
+      .topbar{grid-template-columns:repeat(2,1fr)}
+      .brand{grid-column:1/-1}
+      .layout{grid-template-columns:1fr;grid-template-areas:'scene' 'register' 'side'}
+      .customer{grid-template-columns:70px 1fr}
+      .pay-card{grid-column:1/-1;justify-self:start}
+      .mode-row,.setup-grid{grid-template-columns:repeat(2,1fr)}
+      .price-strip,.money-section,.actions,.face-grid{grid-template-columns:1fr}
+      .money-grid{grid-template-columns:repeat(2,1fr)}
+      .hero{min-height:260px}
+      .dialog{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <div id="startOverlay" class="overlay show">
+    <div class="dialog">
+      <img src="Lilo_Stitch.jpeg" alt="Lilo and Stitch beach scene" />
+      <h2>Lilo & Stitch Beach Money Game</h2>
+      <p>
+        Big colorful money, less text, beach sounds, and fullscreen play. Choose the number size and help Stitch give the correct change.
+      </p>
+      <div id="setupGrid" class="setup-grid">
+        <button class="setup active" data-mode="2">2-digit<span>23 → 50</span></button>
+        <button class="setup" data-mode="3">3-digit<span>275 → 500</span></button>
+        <button class="setup" data-mode="4">4-digit<span>2360 → 5000</span></button>
+        <button class="setup" data-mode="mixed">Mixed<span>All sizes</span></button>
+      </div>
+      <div class="dialog-actions">
+        <button id="playBtn" class="btn primary">Start in Fullscreen</button>
+        <button id="langBtn" class="btn secondary">Español</button>
+        <button id="howBtn" class="btn ghost">How to Play</button>
+      </div>
+      <p id="howText" style="display:none;margin-top:12px">
+        1. Look at the price. 2. Look at the bill. 3. Put bills and coins in the tray. 4. Give the correct change.
+      </p>
+    </div>
+  </div>
+
+  <div id="lockOverlay" class="overlay">
+    <div class="dialog">
+      <h2>Return to Fullscreen</h2>
+      <p>The game is paused. Press the button to continue.</p>
+      <div class="dialog-actions"><button id="resumeBtn" class="btn primary">Resume Fullscreen</button></div>
+    </div>
+  </div>
+
+  <div id="photoModal" class="modal">
+    <div class="dialog">
+      <h2>Lilo takes a photo! 📸</h2>
+      <p>Pick Stitch's funny face and earn a bonus star.</p>
+      <div class="face-grid">
+        <button class="face-btn" data-face="😉">😉<span>Winky</span></button>
+        <button class="face-btn" data-face="😜">😜<span>Tongue Out</span></button>
+        <button class="face-btn" data-face="😮">😮<span>Surprised</span></button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div id="wrongModal" class="modal">
+    <div class="dialog wrong-dialog">
+      <div class="wrong-badge">💙</div>
+      <h2 id="wrongTitle">Next time, you will do even better!</h2>
+      <p id="wrongText">Lilo believes in you. Take a breath, look at the price and the bill, and try again.</p>
+      <div class="wrong-card">
+        <div class="wrong-lilo">🌺</div>
+        <div>
+          <strong id="wrongName">Lilo believes in you!</strong>
+          <small id="wrongSmall">You can do it. Try one more time.</small>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="tryAgainBtn" class="btn primary">Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rewardModal" class="modal">
+    <div class="dialog reward-dialog">
+      <div id="rewardBadge" class="reward-badge">🌟</div>
+      <h2 id="rewardTitle">You did it!</h2>
+      <p id="rewardText">Stitch and Lilo are so proud of you. A bigger challenge is coming next!</p>
+      <div class="reward-card">
+        <div id="rewardSticker" class="reward-sticker">🏖️</div>
+        <div>
+          <strong id="rewardName">Beach Sticker</strong>
+          <small id="rewardSmall">New prize added to your gallery!</small>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="nextChallengeBtn" class="btn primary">Next Challenge</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="endModal" class="modal">
+    <div class="dialog">
+      <img src="Lilo_Stitch.jpeg" alt="Lilo and Stitch" />
+      <h2>Great Job!</h2>
+      <p id="endText"></p>
+      <div class="summary">
+        <div class="sum-row"><span>Correct changes</span><strong id="sumCorrect">0</strong></div>
+        <div class="sum-row"><span>Stars</span><strong id="sumStars">0</strong></div>
+        <div class="sum-row"><span>Photos</span><strong id="sumPhotos">0</strong></div>
+        <div class="sum-row"><span>Mode</span><strong id="sumMode">2-digit</strong></div>
+      </div>
+      <div class="dialog-actions"><button id="againBtn" class="btn primary">Play Again</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="app">
+    <section class="topbar">
+      <div class="glass brand">
+        <img src="Lilo_Stitch.jpeg" alt="Lilo and Stitch" />
+        <div>
+          <h1 id="brandTitle">Lilo & Stitch Beach Store</h1>
+          <p id="brandSub">Big colorful money • child-friendly design • beach sounds</p>
+        </div>
+      </div>
+      <div class="glass stat"><label id="statRoundLabel">Rounds</label><strong id="roundStat">0/10</strong></div>
+      <div class="glass stat"><label id="statStarsLabel">Stars</label><strong id="starsStat">⭐ 0</strong></div>
+      <div class="glass stat"><label id="statPhotosLabel">Photos</label><strong id="photosStat">📸 0</strong></div>
+      <div class="glass stat"><label id="statModeLabel">Mode</label><strong id="modeStat">2</strong></div>
+      <div class="glass stat"><button id="soundBtn" class="sound-btn">🔊 Beach</button></div>
+      <div class="glass stat"><button id="fullscreenBtn" class="full-btn">⛶ Fullscreen</button></div>
+    </section>
+
+    <section class="layout">
+      <section class="glass scene">
+        <div class="head">
+          <div>
+            <h2 id="sceneTitle">Beach Shop</h2>
+            <p id="sceneSub">A customer comes to buy ice cream.</p>
+          </div>
+          <button id="newGameBtn" class="full-btn">New Game</button>
+        </div>
+        <div class="hero single-photo">
+          <img class="bg" src="Lilo_Stitch.jpeg" alt="Beach scene" />
+          <div class="characters image-labels">
+            <div class="char stitch"><div id="stitchTag" class="tag stitch-label">Ready!</div></div>
+            <div class="char lilo"><div id="liloTag" class="tag lilo-label">Let's play!</div></div>
+          </div>
+        </div>
+        <div class="customer">
+          <div id="customerAvatar" class="avatar">🧒</div>
+          <div id="bubble" class="bubble">Welcome!<small>Look at the price and the money.</small></div>
+          <div class="pay-card">
+            <div id="payLabel" class="pay-label">Customer pays</div>
+            <div id="billDisplay" class="money-look bill-look">50</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass register">
+        <div>
+          <h2 id="registerTitle">Find the Change</h2>
+          <p id="registerSub">Use the bills and coins.</p>
+        </div>
+
+        <div class="mode-row">
+          <button class="mode-btn active" data-mode="2">2-digit<span>easy</span></button>
+          <button class="mode-btn" data-mode="3">3-digit<span>bigger</span></button>
+          <button class="mode-btn" data-mode="4">4-digit<span>big</span></button>
+          <button class="mode-btn" data-mode="mixed">Mixed<span>all</span></button>
+        </div>
+
+        <div class="price-strip">
+          <div class="big-card"><label id="priceLabel">Price</label><strong id="priceValue">23</strong></div>
+          <div id="mathCard" class="math-card">50 − 23 = ?<small>Find the change</small></div>
+          <div class="big-card"><label id="changeLabel">Your Change</label><strong id="sumValue">0</strong></div>
+        </div>
+
+        <div class="money-section">
+          <div class="money-box">
+            <h4 id="moneyTitle">Bills & Coins</h4>
+            <div id="moneyGrid" class="money-grid"></div>
+          </div>
+          <div class="tray-box">
+            <h4 id="trayTitle">Tray</h4>
+            <div id="tray" class="tray"></div>
+            <div class="sum"><span id="sumBig">0</span><small id="sumSmall">Money in tray</small></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="giveBtn" class="btn primary">Give Change</button>
+          <button id="clearBtn" class="btn secondary">Clear</button>
+          <button id="hintBtn" class="btn ghost">Hint</button>
+        </div>
+
+        <div id="feedback" class="feedback info">Put the correct amount in the tray.</div>
+      </section>
+
+      <aside class="side">
+        <section class="glass side-section">
+          <h3 id="galleryTitle">Photo Gallery</h3>
+          <div id="gallery" class="gallery"></div>
+        </section>
+        <section class="glass side-section">
+          <h3 id="helperTitle">Helper</h3>
+          <div id="helperText" class="helper">Tip: payment minus price equals the change.</div>
+          <div id="visualBox" class="visual"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+
+    // Image fallback resolver for GitHub Pages.
+    // GitHub is case-sensitive, so this tries common names/extensions.
+    const IMAGE_CANDIDATES = [
+      'Lilo_Stitch.jpeg',
+      'Lilo_Stitch.jpg',
+      'Lilo_Stitch.JPG',
+      'Lilo_Stitch.JPEG',
+      'Lilo_Stich.jpeg',
+      'Lilo_Stich.jpg',
+      'lilo_stitch.jpeg',
+      'lilo_stitch.jpg',
+      'Lilo_Stitch.png',
+      'Lilo_Stich.png'
+    ];
+
+    function testImage(src){
+      return new Promise(resolve=>{
+        const img = new Image();
+        img.onload = () => resolve(src);
+        img.onerror = () => resolve(null);
+        img.src = src + '?v=' + Date.now();
+      });
+    }
+
+    async function resolveMainImage(){
+      for(const src of IMAGE_CANDIDATES){
+        const ok = await testImage(src);
+        if(ok){
+          document.documentElement.style.setProperty('--main-image', `url("${src}")`);
+          document.querySelectorAll('img').forEach(img=>{
+            const current = img.getAttribute('src') || '';
+            if(current.includes('Lilo_Stitch') || current.includes('Lilo_Stich') || current.includes('scene') || current.includes('stitch_crop') || current.includes('lilo_crop')){
+              img.src = src;
+            }
+          });
+          return src;
+        }
+      }
+      document.documentElement.style.setProperty('--main-image', 'linear-gradient(135deg,#38bdf8,#facc15)');
+      console.warn('Main Lilo & Stitch image not found. Put it in Lilo_Stitch.jpeg');
+      return null;
+    }
+
+    const I18N = {
+      en:{
+        brandTitle:'Lilo & Stitch Beach Store', brandSub:'Big colorful money • child-friendly design • beach sounds',
+        rounds:'Rounds', stars:'Stars', photos:'Photos', mode:'Mode', beach:'🔊 Beach', fullscreen:'⛶ Fullscreen',
+        sceneTitle:'Beach Shop', sceneSub:'A customer comes to buy ice cream.', newGame:'New Game',
+        ready:'Ready!', lets:'Let\'s play!', welcome:'Welcome!', welcomeSmall:'Look at the price and the money.',
+        payLabel:'Customer pays', registerTitle:'Find the Change', registerSub:'Use the bills and coins.',
+        price:'Price', change:'Your Change', moneyTitle:'Bills & Coins', trayTitle:'Tray', sumSmall:'Money in tray',
+        give:'Give Change', clear:'Clear', hint:'Hint', gallery:'Photo Gallery', helperTitle:'Helper',
+        helper:'Tip: payment minus price equals the change.', feedback:'Put the correct amount in the tray.',
+        startTitle:'Lilo & Stitch Beach Money Game', startText:'Big colorful money, less text, beach sounds, and fullscreen play. Choose the number size and help Stitch give the correct change.',
+        start:'Start in Fullscreen', lang:'Español', how:'How to Play', howText:'1. Look at the price. 2. Look at the bill. 3. Put bills and coins in the tray. 4. Give the correct change.',
+        lockTitle:'Return to Fullscreen', lockText:'The game is paused. Press the button to continue.', resume:'Resume Fullscreen',
+        photoTitle:'Lilo takes a photo! 📸', photoText:'Pick Stitch\'s funny face and earn a bonus star.',
+        endTitle:'Great Job!', playAgain:'Play Again', correctChanges:'Correct changes', modeWord:'Mode',
+        wants:'Hi! I want', andPay:'and I pay with', customerTip:'Use the tray to make the exact change.',
+        correct:'Great job! The correct change is', low:'You need more money.', high:'That is too much money.', hintMsg:'Hint: the correct change is', bonus:'Photo bonus! Great job!',
+        finished1:'Amazing! You practiced big-number change.', finished2:'Nice job! Keep practicing change.',
+        coin:'coin', bill:'bill', empty:'No money yet.', removed:'Removed', added:'Added', photo:'Photo',
+        winky:'Winky', tongue:'Tongue Out', surprised:'Surprised', wrongTitle:'Next time, you will do even better!',
+        wrongText:'Lilo believes in you. Take a breath, look at the price and the bill, and try again.',
+        wrongName:'Lilo believes in you!',
+        wrongSmall:'You can do it. Try one more time.',
+        tryAgain:'Try Again',
+        rewardTitle:'You did it!',
+        rewardText:'Stitch and Lilo are so proud of you. Get ready: the next challenge will be a little bigger!',
+        rewardSmall:'New prize added to your gallery!',
+        nextChallenge:'Next Challenge',
+        lovingWrong:'Next time, you will do even better. Lilo believes in you, and you can do it!',
+        beachSticker:'Beach Sticker',
+        photoPrize:'Lilo Photo',
+        beachOn:'🔊 Beach', beachOff:'🔈 Beach'
+      },
+      es:{
+        brandTitle:'Tienda de playa de Lilo y Stitch', brandSub:'Dinero grande y colorido • interfaz infantil • sonido de playa',
+        rounds:'Rondas', stars:'Estrellas', photos:'Fotos', mode:'Modo', beach:'🔊 Playa', fullscreen:'⛶ Pantalla completa',
+        sceneTitle:'Tienda de playa', sceneSub:'Llega un cliente a comprar helado.', newGame:'Nuevo juego',
+        ready:'¡Listos!', lets:'¡Vamos a jugar!', welcome:'¡Bienvenida!', welcomeSmall:'Mira el precio y el dinero.',
+        payLabel:'El cliente paga', registerTitle:'Encuentra las vueltas', registerSub:'Usa billetes y monedas.',
+        price:'Precio', change:'Tus vueltas', moneyTitle:'Billetes y monedas', trayTitle:'Bandeja', sumSmall:'Dinero en la bandeja',
+        give:'Dar vueltas', clear:'Borrar', hint:'Pista', gallery:'Galería de fotos', helperTitle:'Ayuda',
+        helper:'Consejo: pago menos precio es igual a las vueltas.', feedback:'Pon la cantidad correcta en la bandeja.',
+        startTitle:'Juego de vueltas en la playa', startText:'Dinero grande y colorido, menos texto, sonido de playa y juego en pantalla completa. Escoge el tamaño de los números y ayuda a Stitch a dar las vueltas correctas.',
+        start:'Iniciar en pantalla completa', lang:'English', how:'Cómo jugar', howText:'1. Mira el precio. 2. Mira el billete. 3. Pon billetes y monedas en la bandeja. 4. Da las vueltas correctas.',
+        lockTitle:'Volver a pantalla completa', lockText:'El juego está pausado. Oprime el botón para continuar.', resume:'Continuar en pantalla completa',
+        photoTitle:'¡Lilo toma una foto! 📸', photoText:'Escoge la cara divertida de Stitch y gana una estrella.',
+        endTitle:'¡Excelente trabajo!', playAgain:'Jugar de nuevo', correctChanges:'Vueltas correctas', modeWord:'Modo',
+        wants:'Hola, quiero', andPay:'y pago con', customerTip:'Usa la bandeja para formar las vueltas exactas.',
+        correct:'¡Muy bien! Las vueltas correctas son', low:'Necesitas más dinero.', high:'Hay demasiado dinero.', hintMsg:'Pista: las vueltas correctas son', bonus:'¡Foto extra! ¡Muy bien!',
+        finished1:'¡Excelente! Practicaste vueltas con números grandes.', finished2:'¡Muy bien! Sigue practicando las vueltas.',
+        coin:'moneda', bill:'billete', empty:'Aún no hay dinero.', removed:'Quitaste', added:'Agregaste', photo:'Foto',
+        winky:'Guiño', tongue:'Lengua', surprised:'Sorpresa', wrongTitle:'¡La próxima lo harás mejor!',
+        wrongText:'Lilo cree en ti. Respira, mira el precio y el billete, y vuelve a intentarlo.',
+        wrongName:'¡Lilo cree en ti!',
+        wrongSmall:'Tú puedes lograrlo. Inténtalo una vez más.',
+        tryAgain:'Intentar de nuevo',
+        rewardTitle:'¡Lo lograste!',
+        rewardText:'Stitch y Lilo están muy orgullosos. Prepárate: ahora viene un reto un poquito mayor.',
+        rewardSmall:'¡Nuevo premio agregado a tu galería!',
+        nextChallenge:'Siguiente reto',
+        lovingWrong:'La próxima lo harás mejor. Lilo cree en ti y tú puedes lograrlo.',
+        beachSticker:'Sticker de playa',
+        photoPrize:'Foto de Lilo',
+        beachOn:'🔊 Playa', beachOff:'🔈 Playa'
+      }
+    };
+
+    const ITEMS = [
+      {en:'Vanilla Cone', es:'Cono de vainilla', emoji:'🍦'},
+      {en:'Strawberry Cone', es:'Cono de fresa', emoji:'🍓🍦'},
+      {en:'Chocolate Cone', es:'Cono de chocolate', emoji:'🍫🍦'},
+      {en:'Mango Cone', es:'Cono de mango', emoji:'🥭🍦'},
+      {en:'Rainbow Ice Cream', es:'Helado arcoíris', emoji:'🍨'},
+      {en:'Beach Sundae', es:'Copa de playa', emoji:'🍧'}
+    ];
+    const CUSTOMERS = [
+      {name:'Mia', avatar:'👧'},{name:'Noah', avatar:'👦'},{name:'Kai', avatar:'🧒'},{name:'Luna', avatar:'👧'},{name:'Leo', avatar:'👦'},{name:'Ava', avatar:'🧒'}
+    ];
+    const state = {lang:'en', mode:'2', round:0, maxRounds:10, stars:0, correct:0, photos:[], current:null, tray:[], playing:false, paused:true, photoOpen:false, audioOn:false, pendingNext:false};
+    const $ = s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
+    const el = {
+      brandTitle:$('#brandTitle'), brandSub:$('#brandSub'), statRoundLabel:$('#statRoundLabel'), statStarsLabel:$('#statStarsLabel'), statPhotosLabel:$('#statPhotosLabel'), statModeLabel:$('#statModeLabel'),
+      roundStat:$('#roundStat'), starsStat:$('#starsStat'), photosStat:$('#photosStat'), modeStat:$('#modeStat'), soundBtn:$('#soundBtn'), fullscreenBtn:$('#fullscreenBtn'),
+      sceneTitle:$('#sceneTitle'), sceneSub:$('#sceneSub'), newGameBtn:$('#newGameBtn'), stitchTag:$('#stitchTag'), liloTag:$('#liloTag'), customerAvatar:$('#customerAvatar'), bubble:$('#bubble'), payLabel:$('#payLabel'), billDisplay:$('#billDisplay'),
+      registerTitle:$('#registerTitle'), registerSub:$('#registerSub'), priceLabel:$('#priceLabel'), priceValue:$('#priceValue'), changeLabel:$('#changeLabel'), mathCard:$('#mathCard'), moneyTitle:$('#moneyTitle'), trayTitle:$('#trayTitle'), sumValue:$('#sumValue'), sumBig:$('#sumBig'), sumSmall:$('#sumSmall'),
+      giveBtn:$('#giveBtn'), clearBtn:$('#clearBtn'), hintBtn:$('#hintBtn'), feedback:$('#feedback'), moneyGrid:$('#moneyGrid'), tray:$('#tray'),
+      galleryTitle:$('#galleryTitle'), gallery:$('#gallery'), helperTitle:$('#helperTitle'), helperText:$('#helperText'), visualBox:$('#visualBox'),
+      startOverlay:$('#startOverlay'), setupGrid:$('#setupGrid'), playBtn:$('#playBtn'), langBtn:$('#langBtn'), howBtn:$('#howBtn'), howText:$('#howText'),
+      lockOverlay:$('#lockOverlay'), resumeBtn:$('#resumeBtn'), photoModal:$('#photoModal'), endModal:$('#endModal'), endText:$('#endText'), sumCorrect:$('#sumCorrect'), sumStars:$('#sumStars'), sumPhotos:$('#sumPhotos'), sumMode:$('#sumMode'), againBtn:$('#againBtn'), toast:$('#toast'), wrongModal:$('#wrongModal'), wrongTitle:$('#wrongTitle'), wrongText:$('#wrongText'), wrongName:$('#wrongName'), wrongSmall:$('#wrongSmall'), tryAgainBtn:$('#tryAgainBtn'), rewardModal:$('#rewardModal'), rewardBadge:$('#rewardBadge'), rewardTitle:$('#rewardTitle'), rewardText:$('#rewardText'), rewardSticker:$('#rewardSticker'), rewardName:$('#rewardName'), rewardSmall:$('#rewardSmall'), nextChallengeBtn:$('#nextChallengeBtn')
+    };
+    function t(k){ return I18N[state.lang][k]; }
+    function sample(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+    function roundTo(n, step){ return Math.round(n/step)*step; }
+    function fmt(n){ return String(n); }
+
+    function setLanguage(lang){
+      state.lang = lang;
+      el.brandTitle.textContent=t('brandTitle'); el.brandSub.textContent=t('brandSub'); el.statRoundLabel.textContent=t('rounds'); el.statStarsLabel.textContent=t('stars'); el.statPhotosLabel.textContent=t('photos'); el.statModeLabel.textContent=t('mode');
+      el.soundBtn.textContent=state.audioOn?t('beachOn'):t('beachOff'); el.fullscreenBtn.textContent=t('fullscreen');
+      el.sceneTitle.textContent=t('sceneTitle'); el.sceneSub.textContent=t('sceneSub'); el.newGameBtn.textContent=t('newGame'); el.stitchTag.textContent=t('ready'); el.liloTag.textContent=t('lets');
+      el.payLabel.textContent=t('payLabel'); el.registerTitle.textContent=t('registerTitle'); el.registerSub.textContent=t('registerSub'); el.priceLabel.textContent=t('price'); el.changeLabel.textContent=t('change'); el.moneyTitle.textContent=t('moneyTitle'); el.trayTitle.textContent=t('trayTitle'); el.sumSmall.textContent=t('sumSmall'); el.giveBtn.textContent=t('give'); el.clearBtn.textContent=t('clear'); el.hintBtn.textContent=t('hint');
+      el.galleryTitle.textContent=t('gallery'); el.helperTitle.textContent=t('helperTitle'); el.helperText.textContent=t('helper');
+      $('#startOverlay h2').textContent=t('startTitle'); $('#startOverlay p').textContent=t('startText'); el.playBtn.textContent=t('start'); el.langBtn.textContent=t('lang'); el.howBtn.textContent=t('how'); el.howText.textContent=t('howText');
+      $('#lockOverlay h2').textContent=t('lockTitle'); $('#lockOverlay p').textContent=t('lockText'); el.resumeBtn.textContent=t('resume');
+      $('#photoModal h2').textContent=t('photoTitle'); $('#photoModal p').textContent=t('photoText'); el.wrongTitle.textContent=t('wrongTitle'); el.wrongText.textContent=t('wrongText'); el.wrongName.textContent=t('wrongName'); el.wrongSmall.textContent=t('wrongSmall'); el.tryAgainBtn.textContent=t('tryAgain'); el.rewardTitle.textContent=t('rewardTitle'); el.rewardText.textContent=t('rewardText'); el.rewardSmall.textContent=t('rewardSmall'); el.nextChallengeBtn.textContent=t('nextChallenge');
+      $$('.face-btn span')[0].textContent=t('winky'); $$('.face-btn span')[1].textContent=t('tongue'); $$('.face-btn span')[2].textContent=t('surprised');
+      $('#endModal h2').textContent=t('endTitle'); el.againBtn.textContent=t('playAgain');
+      if(!state.playing){ el.bubble.innerHTML=`${t('welcome')}<small>${t('welcomeSmall')}</small>`; }
+      updateStats(); renderTray(); if(state.current) renderSale(); else renderGallery();
+    }
+
+    function updateStats(){
+      el.roundStat.textContent=`${state.round}/${state.maxRounds}`;
+      el.starsStat.textContent=`⭐ ${state.stars}`;
+      el.photosStat.textContent=`📸 ${state.photos.length}`;
+      el.modeStat.textContent= state.mode==='mixed'?'Mix':state.mode;
+      el.soundBtn.textContent=state.audioOn?t('beachOn'):t('beachOff');
+    }
+
+    function setMode(mode){
+      state.mode=mode;
+      $$('.mode-btn,.setup').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+      updateStats();
+      if(state.playing){ nextRound(false); }
+    }
+
+    function modeForRound(){
+      if(state.mode!=='mixed') return state.mode;
+      return ['2','3','4'][(Math.max(1,state.round)-1)%3];
+    }
+
+    function denominationsFor(mode){
+      if(mode==='2') return [1,2,5,10,20,50];
+      if(mode==='3') return [1,2,5,10,20,50,100,200,500];
+      return [10,20,50,100,200,500,1000,2000,5000];
+    }
+
+    function paymentAndPrice(mode){
+      let payment, price, change;
+      if(mode==='2'){
+        const pays=[50,100];
+        do{ payment=sample(pays); price=randInt(11,payment-5); change=payment-price; } while(change<5||change>89);
+      } else if(mode==='3'){
+        const pays=[200,500,1000];
+        do{ payment=sample(pays); price=roundTo(randInt(110,payment-20),5); change=payment-price; } while(change<20||change>899);
+      } else {
+        const pays=[2000,5000,10000];
+        do{ payment=sample(pays); price=roundTo(randInt(1100,payment-100),10); change=payment-price; } while(change<100||change>8990);
+      }
+      return {payment, price, change};
+    }
+
+    function newSale(){
+      const mode = modeForRound();
+      const item = sample(ITEMS); const customer = sample(CUSTOMERS); const n = paymentAndPrice(mode);
+      return {mode, item, customer, ...n};
+    }
+
+    function renderSale(){
+      const s=state.current; if(!s) return;
+      const itemName = state.lang==='es'?s.item.es:s.item.en;
+      el.customerAvatar.textContent=s.customer.avatar;
+      el.bubble.innerHTML=`${t('wants')} <b>${itemName}</b> ${t('andPay')} <b>${fmt(s.payment)}</b>.<small>${t('customerTip')}</small>`;
+      el.billDisplay.textContent=fmt(s.payment);
+      el.priceValue.textContent=fmt(s.price);
+      el.mathCard.innerHTML=`${fmt(s.payment)} − ${fmt(s.price)} = ?<small>${t('change')}</small>`;
+      el.helperText.textContent=t('helper');
+      renderMoney(); renderTray(); renderVisual(false);
+    }
+
+    function moneyClass(v){
+      if(v<10) return 'coin'+v;
+      return 'bill'+v;
+    }
+
+    function renderMoney(){
+      const den = denominationsFor(state.current?state.current.mode:state.mode);
+      el.moneyGrid.innerHTML='';
+      den.forEach(v=>{
+        const b=document.createElement('button');
+        b.className=`money ${moneyClass(v)}`;
+        b.dataset.value=v; b.draggable=true;
+        b.innerHTML=`<strong>${fmt(v)}</strong><small>${v<10?t('coin'):t('bill')}</small>`;
+        b.addEventListener('click',()=>addMoney(v));
+        b.addEventListener('dragstart',ev=>ev.dataTransfer.setData('text/plain', String(v)));
+        el.moneyGrid.appendChild(b);
+      });
+    }
+
+    function addMoney(v){
+      if(!state.playing||state.paused||state.photoOpen) return;
+      state.tray.push(v); renderTray(); showToast(`${t('added')} ${fmt(v)}`);
+      const total = traySum();
+      if(total>state.current.change) setFeedback(t('high'),'bad'); else setFeedback(t('feedback'),'info');
+    }
+    function traySum(){ return state.tray.reduce((a,b)=>a+b,0); }
+    function removeMoney(i){ const [v]=state.tray.splice(i,1); renderTray(); showToast(`${t('removed')} ${fmt(v)}`); }
+    function renderTray(){
+      el.tray.innerHTML='';
+      if(!state.tray.length){ const d=document.createElement('div'); d.className='tray-money'; d.textContent=t('empty'); el.tray.appendChild(d); }
+      else state.tray.forEach((v,i)=>{ const d=document.createElement('div'); d.className='tray-money'; d.innerHTML=`<span>${fmt(v)}</span><button class="remove">×</button>`; d.querySelector('button').addEventListener('click',()=>removeMoney(i)); el.tray.appendChild(d); });
+      const total=traySum(); el.sumBig.textContent=fmt(total); el.sumValue.textContent=fmt(total); renderVisual(true);
+    }
+
+    function greedy(amount, den){ const sorted=[...den].sort((a,b)=>b-a); const out=[]; let rest=amount; for(const d of sorted){ while(rest>=d&&out.length<32){ out.push(d); rest-=d; } } return out; }
+    function renderVisual(useTray){
+      el.visualBox.innerHTML=''; if(!state.current) return;
+      const vals = useTray&&state.tray.length? state.tray : greedy(state.current.change, denominationsFor(state.current.mode));
+      if(!vals.length){ const b=document.createElement('div'); b.className='block'; b.textContent='0'; el.visualBox.appendChild(b); return; }
+      vals.slice(0,18).forEach(v=>{ const b=document.createElement('div'); b.className='block'; b.textContent=fmt(v); el.visualBox.appendChild(b); });
+      if(vals.length>18){ const b=document.createElement('div'); b.className='block'; b.textContent='...'; el.visualBox.appendChild(b); }
+    }
+
+    function setFeedback(text,type='info'){ el.feedback.className='feedback '+type; el.feedback.textContent=text; }
+    function showToast(text){ el.toast.textContent=text; el.toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>el.toast.classList.remove('show'),1200); }
+    function confetti(){ const colors=['#facc15','#22c55e','#38bdf8','#f472b6','#a855f7','#fff']; for(let i=0;i<34;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=sample(colors); c.style.animationDelay=Math.random()*0.2+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),1700); } }
+
+    function clearTray(){ if(!state.playing||state.paused) return; state.tray=[]; renderTray(); setFeedback(t('feedback'),'info'); }
+    function showHint(){ if(!state.current) return; const target=state.current.change; el.mathCard.innerHTML=`${fmt(state.current.payment)} − ${fmt(state.current.price)} = ${fmt(target)}<small>${t('change')}</small>`; el.helperText.textContent=`${t('hintMsg')} ${fmt(target)}.`; setFeedback(`${t('hintMsg')} ${fmt(target)}.`, 'info'); renderVisual(false); }
+
+
+    const REWARDS = [
+      {emoji:'🏖️', en:'Beach Sticker', es:'Sticker de playa'},
+      {emoji:'🌺', en:'Flower Sticker', es:'Sticker de flor'},
+      {emoji:'🐚', en:'Shell Sticker', es:'Sticker de concha'},
+      {emoji:'🍦', en:'Ice Cream Sticker', es:'Sticker de helado'},
+      {emoji:'📸', en:'Lilo Photo', es:'Foto de Lilo'},
+      {emoji:'🌈', en:'Rainbow Prize', es:'Premio arcoíris'},
+      {emoji:'⭐', en:'Star Sticker', es:'Sticker de estrella'},
+      {emoji:'🏝️', en:'Island Sticker', es:'Sticker de isla'}
+    ];
+
+    function openReward(){
+      const reward = sample(REWARDS);
+      state.photos.push({emoji:reward.emoji, label: state.lang==='es' ? reward.es : reward.en});
+      updateStats();
+      renderGallery();
+      el.rewardBadge.textContent = reward.emoji;
+      el.rewardSticker.textContent = reward.emoji;
+      el.rewardName.textContent = state.lang==='es' ? reward.es : reward.en;
+      el.rewardTitle.textContent = t('rewardTitle');
+      el.rewardText.textContent = t('rewardText');
+      el.rewardSmall.textContent = t('rewardSmall');
+      el.nextChallengeBtn.textContent = t('nextChallenge');
+      state.paused = true;
+      state.pendingNext = true;
+      el.rewardModal.classList.add('show');
+    }
+
+    function closeRewardAndContinue(){
+      el.rewardModal.classList.remove('show');
+      state.paused = false;
+      state.pendingNext = false;
+      nextRound(true);
+    }
+
+    function lovingMistake(){
+      setFeedback(t('lovingWrong'), 'bad');
+      el.stitchTag.textContent = state.lang==='es' ? '¡Tú puedes!' : 'You can do it!';
+      el.liloTag.textContent = '💙';
+      const heart = document.createElement('div');
+      heart.className = 'love-float';
+      heart.textContent = '💙';
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(), 1200);
+      document.querySelector('.register').classList.remove('soft-shake');
+      void document.querySelector('.register').offsetWidth;
+      document.querySelector('.register').classList.add('soft-shake');
+      state.paused = true;
+      el.wrongTitle.textContent = t('wrongTitle');
+      el.wrongText.textContent = t('wrongText');
+      el.wrongName.textContent = t('wrongName');
+      el.wrongSmall.textContent = t('wrongSmall');
+      el.tryAgainBtn.textContent = t('tryAgain');
+      setTimeout(()=>el.wrongModal.classList.add('show'), 260);
+    }
+
+    function closeWrongAndRetry(){
+      el.wrongModal.classList.remove('show');
+      state.paused = false;
+      state.tray = [];
+      renderTray();
+      setFeedback(t('feedback'), 'info');
+      el.stitchTag.textContent = state.lang==='es' ? '¡Inténtalo otra vez!' : 'Try again!';
+      el.liloTag.textContent = state.lang==='es' ? 'Lilo cree en ti 💙' : 'Lilo believes in you 💙';
+    }
+
+
+    function giveChange(){
+      if(!state.playing||state.paused||state.photoOpen) return;
+      const total=traySum(), target=state.current.change;
+      if(total===target){
+        state.correct++;
+        state.stars++;
+        updateStats();
+        setFeedback(`${t('correct')} ${fmt(target)}.`, 'good');
+        el.mathCard.innerHTML=`${fmt(state.current.payment)} − ${fmt(state.current.price)} = ${fmt(target)}<small>${t('change')}</small>`;
+        el.stitchTag.textContent='⭐';
+        el.liloTag.textContent='📸';
+        confetti();
+        setTimeout(openReward, 850);
+      } else {
+        lovingMistake();
+      }
+    }
+
+    function nextRound(advance){
+      if(advance){ state.round++; if(state.round>state.maxRounds){ endGame(); return; } }
+      if(!advance && state.round===0) return;
+      state.current=newSale(); state.tray=[]; updateStats(); renderSale(); setFeedback(t('feedback'),'info');
+    }
+
+    function startGame(){ Object.assign(state,{round:1, maxRounds:10, stars:0, correct:0, photos:[], current:null, tray:[], playing:true, paused:false, photoOpen:false, pendingNext:false}); updateStats(); renderGallery(); state.current=newSale(); renderSale(); setFeedback(t('feedback'),'info'); el.startOverlay.classList.remove('show'); startBeachAudio(); }
+
+    function chooseFace(emoji){ el.photoModal.classList.remove('show'); state.photoOpen=false; state.paused=false; state.photos.push({emoji, label:`${t('photo')} ${state.photos.length+1}`}); state.stars++; updateStats(); renderGallery(); setFeedback(t('bonus'),'good'); confetti(); setTimeout(()=>nextRound(true), 1000); }
+    function renderGallery(){ el.gallery.innerHTML=''; const arr=state.photos.slice(-4); while(arr.length<4) arr.push(null); arr.forEach(p=>{ const d=document.createElement('div'); d.className='photo'; d.innerHTML=p?`<div>${p.emoji}</div><small>${p.label}</small>`:`<div>🎁</div><small>Prize</small>`; el.gallery.appendChild(d); }); }
+    function endGame(){ state.playing=false; state.paused=true; el.sumCorrect.textContent=state.correct; el.sumStars.textContent=state.stars; el.sumPhotos.textContent=state.photos.length; el.sumMode.textContent=state.mode==='mixed'?'Mixed':`${state.mode}-digit`; el.endText.textContent= state.correct>=8 ? t('finished1') : t('finished2'); el.endModal.classList.add('show'); }
+
+    async function requestFullscreen(){ try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); el.lockOverlay.classList.remove('show'); if(state.playing) state.paused=false; } catch(e){ showToast('Fullscreen blocked'); } }
+    function handleFs(){ if(state.playing&&!document.fullscreenElement){ state.paused=true; el.lockOverlay.classList.add('show'); } else el.lockOverlay.classList.remove('show'); }
+    document.addEventListener('fullscreenchange', handleFs);
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden&&state.playing){ state.paused=true; el.lockOverlay.classList.add('show'); } });
+
+    // Drag tray
+    el.tray.addEventListener('dragover',ev=>{ ev.preventDefault(); el.tray.classList.add('drag-over'); });
+    el.tray.addEventListener('dragleave',()=>el.tray.classList.remove('drag-over'));
+    el.tray.addEventListener('drop',ev=>{ ev.preventDefault(); el.tray.classList.remove('drag-over'); const v=Number(ev.dataTransfer.getData('text/plain')); if(v) addMoney(v); });
+
+    // UI events
+    el.playBtn.addEventListener('click', async()=>{ await requestFullscreen(); startGame(); });
+    el.againBtn.addEventListener('click', async()=>{ el.endModal.classList.remove('show'); await requestFullscreen(); startGame(); });
+    el.nextChallengeBtn.addEventListener('click', closeRewardAndContinue);
+    el.tryAgainBtn.addEventListener('click', closeWrongAndRetry);
+    el.resumeBtn.addEventListener('click', requestFullscreen);
+    el.fullscreenBtn.addEventListener('click', requestFullscreen);
+    el.newGameBtn.addEventListener('click', ()=>el.startOverlay.classList.add('show'));
+    el.giveBtn.addEventListener('click', giveChange);
+    el.clearBtn.addEventListener('click', clearTray);
+    el.hintBtn.addEventListener('click', showHint);
+    el.langBtn.addEventListener('click', ()=>setLanguage(state.lang==='en'?'es':'en'));
+    el.howBtn.addEventListener('click', ()=>{ el.howText.style.display = el.howText.style.display==='none'?'block':'none'; });
+    $$('.mode-btn,.setup').forEach(btn=>btn.addEventListener('click', ()=>setMode(btn.dataset.mode)));
+    $$('.face-btn').forEach(btn=>btn.addEventListener('click', ()=>chooseFace(btn.dataset.face)));
+
+    // Beach audio using Web Audio API
+    let audioCtx=null, beachNodes=null;
+    function createNoiseBuffer(ctx, seconds=2){ const buffer=ctx.createBuffer(1, ctx.sampleRate*seconds, ctx.sampleRate); const data=buffer.getChannelData(0); for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1; return buffer; }
+    async function startBeachAudio(){
+      if(state.audioOn) return;
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') await audioCtx.resume();
+      const source = audioCtx.createBufferSource(); source.buffer=createNoiseBuffer(audioCtx, 2.5); source.loop=true;
+      const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=850;
+      const band = audioCtx.createBiquadFilter(); band.type='bandpass'; band.frequency.value=330; band.Q.value=.8;
+      const waveGain = audioCtx.createGain(); waveGain.gain.value=.0;
+      const master = audioCtx.createGain(); master.gain.value=.055;
+      source.connect(low); low.connect(band); band.connect(waveGain); waveGain.connect(master); master.connect(audioCtx.destination); source.start();
+      beachNodes={source, low, band, waveGain, master}; state.audioOn=true; updateStats();
+      const pulse=()=>{ if(!state.audioOn||!beachNodes) return; const now=audioCtx.currentTime; const peak=.08+Math.random()*.04; beachNodes.waveGain.gain.cancelScheduledValues(now); beachNodes.waveGain.gain.setValueAtTime(0.01,now); beachNodes.waveGain.gain.linearRampToValueAtTime(peak, now+1.2); beachNodes.waveGain.gain.linearRampToValueAtTime(0.015, now+3.5); };
+      pulse(); beachNodes.timer=setInterval(pulse, 3200);
+    }
+    function stopBeachAudio(){
+      if(!state.audioOn||!beachNodes) return;
+      clearInterval(beachNodes.timer); try{ beachNodes.source.stop(); }catch(e){}
+      beachNodes=null; state.audioOn=false; updateStats();
+    }
+    el.soundBtn.addEventListener('click', async()=>{ if(state.audioOn) stopBeachAudio(); else await startBeachAudio(); });
+
+    document.addEventListener('keydown', ev=>{
+      if(ev.key.toLowerCase()==='f') requestFullscreen();
+      if(ev.key.toLowerCase()==='b'){ if(state.audioOn) stopBeachAudio(); else startBeachAudio(); }
+      if(!state.playing||state.paused) return;
+      if(ev.key==='Enter') giveChange(); if(ev.key.toLowerCase()==='c') clearTray(); if(ev.key.toLowerCase()==='h') showHint();
+    });
+
+    resolveMainImage(); setLanguage('en'); renderGallery(); renderTray();
+  </script>
+</body>
+</html>
